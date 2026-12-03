@@ -1,0 +1,33 @@
+# Python / Flask
+backend/.env
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/venv/
+*.pyc
+
+# Node / Vite
+frontend/.env
+frontend/node_modules/
+frontend/dist/
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Python virtual environments
+venv/
+.venv/
+
+# Private credentials and keys
+*.pem
+*.key
+credentials

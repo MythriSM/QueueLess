@@ -1,0 +1,61 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: queueless-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: Mythri@123
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    volumes:
+      - queueless_mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: queueless-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: root
+      FLASK_PORT: 5000
+      FLASK_DEBUG: 0
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "5000"
+
+  frontend:
+    build: ./frontend
+    container_name: queueless-frontend
+    restart: unless-stopped
+    expose:
+      - "80"
+
+  proxy:
+    image: nginx:alpine
+    container_name: queueless-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  queueless_mysql_data:
